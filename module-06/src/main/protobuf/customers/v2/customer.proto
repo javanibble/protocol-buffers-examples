@@ -1,0 +1,56 @@
+// Module 6: version 2 of the customer schema – "the new code".
+//
+// Every change from v1 is commented with the section that tests it. Some are safe, some are not; SchemaDiff
+// (Module 6.6) sorts them out from the descriptors alone.
+syntax = "proto3";
+
+package javanibble.customers.v2;
+
+option java_package = "com.javanibble.customers.v2";
+option java_multiple_files = true;
+
+enum Segment {
+  SEGMENT_UNSPECIFIED = 0;
+  SEGMENT_RETAIL = 1;
+  SEGMENT_PRIVATE = 2;
+  // New: v1 readers see UNRECOGNIZED (Module 6.5).
+  SEGMENT_BUSINESS = 3;
+}
+
+message Address {
+  string street = 1;
+  string city = 2;
+  string country_code = 3;
+}
+
+message Customer {
+  // Removed fax_number: the number and the name are reserved, so nobody can reuse them (Module 6.3).
+  reserved 7;
+  reserved "fax_number";
+
+  string customer_id = 1;
+  // Renamed from full_name: safe for binary, breaks JSON and text format (Module 6.6).
+  string display_name = 2;
+  // Widened from int32: compatible, but v1 truncates values above 2^31 - 1 (Module 6.4).
+  int64 loyalty_points = 3;
+  Segment segment = 4;
+  // Singular to repeated: compatible for strings, bytes and messages (Module 6.4).
+  repeated string emails = 5;
+  // int32 to uint32: compatible, but negatives change meaning (Module 6.4).
+  uint32 branch = 6;
+  // int32 to sint32: BREAKING, the same bytes decode to another number (Module 6.6).
+  sint32 risk_score = 8;
+  // string to int64: BREAKING, another wire type, so v2 never sees v1's value (Module 6.6).
+  int64 legacy_code = 9;
+  // New fields: v1 keeps them as unknown fields (Module 6.1, 6.2).
+  string preferred_language = 10;
+  Address address = 11;
+  // string to bytes: compatible while the bytes are valid UTF-8 (Module 6.4).
+  bytes tax_id = 12;
+  // phone moved into a new oneof: safe (Module 6.4).
+  oneof contact {
+    string phone = 13;
+    string mobile = 14;
+  }
+  // nickname (15) was removed without "reserved 15": a later change could reuse 15 by mistake (Module 6.6).
+}

@@ -1,0 +1,38 @@
+// Module 5: the transfers domain.
+//
+// A transfer between two accounts. The field types are chosen so that one message uses every wire type proto3 has:
+// VARINT (0), I64 (1), LEN (2) and I32 (5). The field numbers matter here: the tests read them back from the bytes.
+syntax = "proto3";
+
+package javanibble.transfers.v1;
+
+option java_package = "com.javanibble.transfers.v1";
+option java_multiple_files = true;
+
+message Reference {
+  string end_to_end_id = 1;
+  string remittance = 2;
+}
+
+message Transfer {
+  // VARINT: small numbers take few bytes.
+  int64 id = 1;
+  // LEN: length, then UTF-8 bytes.
+  string from_iban = 2;
+  string to_iban = 3;
+  int64 amount_cents = 4;
+  // VARINT with ZigZag: often negative (refunds, reversals), so sint64 keeps it small (Module 5.2).
+  sint64 balance_delta_cents = 5;
+  // I64: always 8 bytes. A good fit for large, evenly spread values such as a sequence or a hash.
+  fixed64 sequence = 6;
+  // LEN: a repeated scalar is packed into one length-delimited block (Module 5.3).
+  repeated int32 fee_codes = 7;
+  // LEN: a nested message is written as a length followed by its own bytes.
+  Reference reference = 8;
+  // I32: always 4 bytes.
+  fixed32 branch_code = 9;
+  // The old, unpacked encoding: one tag per element (Module 5.3).
+  repeated int32 legacy_codes = 10 [packed = false];
+  // A map: written as repeated key/value entries, in no promised order (Module 5.6).
+  map<string, string> labels = 11;
+}

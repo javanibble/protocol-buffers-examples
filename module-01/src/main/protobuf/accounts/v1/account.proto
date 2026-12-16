@@ -1,0 +1,44 @@
+// Module 1: the accounts domain.
+//
+// A bank account as the account service stores it. The schema is small on purpose: every field type that Module 1
+// needs (strings, an int64 amount, enums and one repeated field) and nothing more.
+syntax = "proto3";
+
+// The proto package keeps names unique across .proto files. It is not the Java package (see java_package below).
+package javanibble.accounts.v1;
+
+// Where the generated Java classes go (Module 1.3).
+option java_package = "com.javanibble.accounts.v1";
+// One top-level Java class per message and enum, instead of nesting them all inside AccountProto.
+option java_multiple_files = true;
+// The name of the "outer class" that holds the file descriptor.
+option java_outer_classname = "AccountProto";
+
+// The first value of an enum must be zero. It is the default, so it should mean "not set" (Module 1.4).
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_CURRENT = 1;
+  ACCOUNT_TYPE_SAVINGS = 2;
+}
+
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_BLOCKED = 2;
+  ACCOUNT_STATUS_CLOSED = 3;
+}
+
+message Account {
+  string id = 1;
+  string iban = 2;
+  // snake_case in the schema, getOwnerName() in Java.
+  string owner_name = 3;
+  AccountType type = 4;
+  AccountStatus status = 5;
+  // Money in minor units (cents), so no floating point is involved.
+  int64 balance_cents = 6;
+  // ISO 4217 code, such as "EUR".
+  string currency = 7;
+  // Free labels, such as "salary" or "joint". A repeated field is a list.
+  repeated string tags = 8;
+}

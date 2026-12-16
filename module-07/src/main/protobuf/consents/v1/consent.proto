@@ -1,0 +1,74 @@
+// Module 7: the open banking consent domain.
+//
+// A consent lets a third-party provider (TPP) read a customer's accounts. It is exchanged as JSON with TPPs, so its
+// fields cover every rule of the proto3 JSON mapping: name conversion, int64 as strings, bytes as Base64, enums by
+// name, maps, wrappers, oneofs, json_name and the well-known types.
+syntax = "proto3";
+
+package javanibble.consents.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+option java_package = "com.javanibble.consents.v1";
+option java_multiple_files = true;
+
+enum ConsentStatus {
+  CONSENT_STATUS_UNSPECIFIED = 0;
+  CONSENT_STATUS_AWAITING_AUTHORISATION = 1;
+  CONSENT_STATUS_AUTHORISED = 2;
+  CONSENT_STATUS_REJECTED = 3;
+  CONSENT_STATUS_REVOKED = 4;
+}
+
+enum Permission {
+  PERMISSION_UNSPECIFIED = 0;
+  PERMISSION_READ_ACCOUNTS = 1;
+  PERMISSION_READ_BALANCES = 2;
+  PERMISSION_READ_TRANSACTIONS = 3;
+}
+
+message Consent {
+  string consent_id = 1;
+  string client_id = 2;
+  ConsentStatus status = 3;
+  repeated Permission permissions = 4;
+  // Timestamp and Duration have their own JSON forms (Module 7.4).
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  google.protobuf.Duration validity = 7;
+  // int64 is a JSON string, because JavaScript numbers lose precision above 2^53 (Module 7.1).
+  int64 max_amount_cents = 8;
+  // int32 is a JSON number.
+  int32 frequency_per_day = 9;
+  // bytes is Base64 text.
+  bytes signature = 10;
+  map<string, string> metadata = 11;
+  // A wrapper is written as a plain value, or null.
+  google.protobuf.Int32Value transaction_limit = 12;
+  optional string redirect_uri = 13;
+  // json_name overrides the lowerCamelCase name in JSON only (Module 7.5).
+  string tpp_name = 14 [json_name = "thirdPartyName"];
+  google.protobuf.Struct risk_signals = 15;
+  google.protobuf.FieldMask shared_fields = 16;
+  // In JSON, only the member that is set appears (Module 7.5).
+  oneof scope {
+    string account_id = 17;
+    bool all_accounts = 18;
+  }
+}
+
+message ConsentRevoked {
+  string consent_id = 1;
+  string reason = 2;
+}
+
+// A webhook event sent to TPPs. Its payload is a Consent or a ConsentRevoked, packed into an Any (Module 7.4).
+message ConsentEvent {
+  string event_id = 1;
+  google.protobuf.Any payload = 2;
+}

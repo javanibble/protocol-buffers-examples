@@ -1,0 +1,50 @@
+// Module 4: the audit log domain.
+//
+// An audit event records who did what and when. It uses the well-known types that ship with protobuf: Timestamp for
+// "when", Duration for "how long", Any for a detail message whose type depends on the action, Struct for free-form
+// context, and Empty for actions without details.
+syntax = "proto3";
+
+package javanibble.audit.v1;
+
+// The well-known types live in the protobuf-java jar; protoc finds their .proto files there.
+import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+option java_package = "com.javanibble.audit.v1";
+option java_multiple_files = true;
+
+message AuditEvent {
+  string event_id = 1;
+  // A point in time, independent of any time zone (Module 4.1).
+  google.protobuf.Timestamp occurred_at = 2;
+  // The customer or OAuth client that acted.
+  string actor = 3;
+  // What happened, such as "login.succeeded" or "token.issued".
+  string action = 4;
+  // How long the action took (Module 4.2).
+  google.protobuf.Duration latency = 5;
+  // One of the detail messages below, or google.protobuf.Empty (Module 4.3).
+  google.protobuf.Any detail = 6;
+  // Free-form context, such as the IP address and user agent (Module 4.4).
+  google.protobuf.Struct context = 7;
+}
+
+// Detail messages, packed into AuditEvent.detail.
+
+message LoginSucceeded {
+  string method = 1;
+}
+
+message LoginFailed {
+  string reason = 1;
+  int32 attempt = 2;
+}
+
+message TokenIssued {
+  string client_id = 1;
+  repeated string scopes = 2;
+  google.protobuf.Duration expires_in = 3;
+}

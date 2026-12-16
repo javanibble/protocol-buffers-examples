@@ -1,0 +1,30 @@
+// A ledger entry as an older core-banking system wrote it, in proto2 (Module 9.1).
+// proto2 has required fields, custom defaults, presence on every field, closed enums and unpacked repeated scalars.
+syntax = "proto2";
+
+package javanibble.ledger.proto2;
+
+option java_package = "com.javanibble.ledger.proto2";
+option java_multiple_files = true;
+option java_outer_classname = "LedgerProto2";
+
+// proto2 enums are closed: a number the reader does not know goes to the unknown fields.
+enum EntrySide {
+  SIDE_UNKNOWN = 0;
+  DEBIT = 1;
+  CREDIT = 2;
+}
+
+message LedgerEntry {
+  required string id = 1;
+  required int64 amount_cents = 2;
+  optional string currency = 3 [default = "EUR"];
+  optional EntrySide side = 4 [default = DEBIT];
+  optional string memo = 5;
+  repeated string tags = 6;
+  repeated int32 codes = 7;              // unpacked: one tag per value
+  optional int32 batch = 9;
+
+  // Other teams add fields here without changing this file (Module 9.2).
+  extensions 100 to 199;
+}

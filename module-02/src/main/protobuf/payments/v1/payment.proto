@@ -1,0 +1,94 @@
+// Module 2: the payments domain.
+//
+// A payment batch holds payments; a payment holds money, two parties, an enum status and a map of metadata. Together
+// they use every kind of field Module 2 teaches: scalars, strings, bytes, enums, repeated fields, maps and nested
+// messages.
+syntax = "proto3";
+
+package javanibble.payments.v1;
+
+option java_package = "com.javanibble.payments.v1";
+option java_multiple_files = true;
+
+// An amount of money, shaped like google.type.Money: whole units plus nanos (10^-9 units). No floating point.
+message Money {
+  // ISO 4217 code, such as "EUR".
+  string currency_code = 1;
+  // Whole units: 125 for 125.50 EUR.
+  int64 units = 2;
+  // Fraction in nanos, between -999,999,999 and +999,999,999, with the same sign as units: 500000000 for 0.50.
+  int32 nanos = 3;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_PENDING = 1;
+  PAYMENT_STATUS_SETTLED = 2;
+  PAYMENT_STATUS_REJECTED = 3;
+}
+
+// Payment schemes. SCT is an alias: a second name for the same number (Module 2.3).
+enum Scheme {
+  option allow_alias = true;
+  SCHEME_UNSPECIFIED = 0;
+  SCHEME_SEPA_CREDIT_TRANSFER = 1;
+  SCHEME_SCT = 1;
+  SCHEME_SEPA_INSTANT = 2;
+  // SWIFT payments were dropped. The number and the name can never come back.
+  reserved 3;
+  reserved "SCHEME_SWIFT";
+}
+
+message Payment {
+  // A nested message type: its Java class is Payment.Party (Module 2.6).
+  message Party {
+    message Address {
+      string street = 1;
+      string city = 2;
+      string country_code = 3;
+    }
+
+    string name = 1;
+    string iban = 2;
+    Address address = 3;
+  }
+
+  string id = 1;
+  Money amount = 2;
+  Party debtor = 3;
+  Party creditor = 4;
+  PaymentStatus status = 5;
+  Scheme scheme = 6;
+  // Free text for the creditor. Any Unicode, sent as UTF-8.
+  string remittance_info = 7;
+  // HMAC-SHA256 over the payment without this field (Module 2.2). Raw bytes, not text.
+  bytes signature = 8;
+  // Key/value labels, such as "channel" -> "mobile".
+  map<string, string> metadata = 9;
+}
+
+message PaymentBatch {
+  string batch_id = 1;
+  repeated Payment payments = 2;
+  // The most the batch may hold per currency, keyed by ISO 4217 code.
+  map<string, Money> currency_limits = 3;
+}
+
+// Every scalar type protobuf has, one per field, so Module 2.1 can compare them. Not part of the payments API.
+message Scalars {
+  int32 int32_value = 1;
+  int64 int64_value = 2;
+  uint32 uint32_value = 3;
+  uint64 uint64_value = 4;
+  sint32 sint32_value = 5;
+  sint64 sint64_value = 6;
+  fixed32 fixed32_value = 7;
+  fixed64 fixed64_value = 8;
+  sfixed32 sfixed32_value = 9;
+  sfixed64 sfixed64_value = 10;
+  float float_value = 11;
+  double double_value = 12;
+  bool bool_value = 13;
+  string string_value = 14;
+  bytes bytes_value = 15;
+}

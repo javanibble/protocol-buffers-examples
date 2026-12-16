@@ -1,0 +1,41 @@
+// A journal of postings in Edition 2024 (Module 9.4).
+// Edition 2024 generates one Java class per message by default, so java_multiple_files is gone.
+edition = "2024";
+
+package javanibble.ledger.editions;
+
+// "import option" brings in a file for its options only: it is not a dependency of the generated code.
+import option "google/protobuf/java_features.proto";
+
+option java_package = "com.javanibble.ledger.editions";
+option java_outer_classname = "JournalProto";
+
+// Top-level messages are exported: other files may import and use them.
+message Journal {
+  string id = 1;
+  repeated Posting postings = 2;
+  Cursor next_page = 3;
+
+  // Nested messages are local by default in Edition 2024; export makes this one visible to other files.
+  export message Posting {
+    string account_iban = 1;
+    int64 amount_cents = 2;
+  }
+
+  message Cursor {
+    string token = 1;
+  }
+}
+
+// local hides a top-level message from every other .proto file.
+local message JournalCheckpoint {
+  string journal_id = 1;
+  int64 offset = 2;
+}
+
+// Opt back in to the old layout: this class is nested inside JournalProto.
+message JournalSnapshot {
+  option features.(pb.java).nest_in_file_class = YES;
+  string journal_id = 1;
+  int32 posting_count = 2;
+}

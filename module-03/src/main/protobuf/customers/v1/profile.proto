@@ -1,0 +1,67 @@
+// Module 3: the customer profile domain (identity).
+//
+// A profile mixes fields with implicit presence (plain proto3 scalars), explicit presence ("optional" scalars and
+// wrapper types), a oneof for the contact channel and a FieldMask for partial updates. Each section of Module 3 looks at
+// one of these.
+syntax = "proto3";
+
+package javanibble.customers.v1;
+
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/wrappers.proto";
+
+option java_package = "com.javanibble.customers.v1";
+option java_multiple_files = true;
+
+enum KycLevel {
+  KYC_LEVEL_UNSPECIFIED = 0;
+  KYC_LEVEL_BASIC = 1;
+  KYC_LEVEL_FULL = 2;
+}
+
+message PostalAddress {
+  string street = 1;
+  string city = 2;
+  string country_code = 3;
+}
+
+message CustomerProfile {
+  string customer_id = 1;
+  string display_name = 2;
+
+  // Implicit presence: 0 and "never sent" look the same (Module 3.1).
+  int32 failed_login_count = 3;
+  bool marketing_opt_in = 4;
+
+  // Explicit presence: has...() tells 0 from "not set" (Module 3.2).
+  // Not set = the bank's default limit applies. 0 = no transfers allowed at all.
+  optional int64 daily_limit_cents = 5;
+  optional string nickname = 6;
+
+  KycLevel kyc_level = 7;
+
+  // Exactly one way to reach the customer, or none (Module 3.3).
+  oneof contact {
+    string email = 8;
+    string phone = 9;
+    PostalAddress postal = 10;
+  }
+
+  // Wrapper types: the pre-"optional" way to get presence for scalars (Module 3.4).
+  google.protobuf.Int32Value credit_score = 11;
+  google.protobuf.StringValue middle_name = 12;
+}
+
+// A sparse update: only the fields that are present are applied (Module 3.2).
+message ProfileUpdate {
+  string customer_id = 1;
+  optional string display_name = 2;
+  optional int64 daily_limit_cents = 3;
+  optional bool marketing_opt_in = 4;
+}
+
+// A partial update in the style of Google's API design guide: the mask names the fields to change (Module 3.5).
+message UpdateProfileRequest {
+  CustomerProfile profile = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}

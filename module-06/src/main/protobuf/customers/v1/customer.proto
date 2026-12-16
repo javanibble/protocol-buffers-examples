@@ -1,0 +1,43 @@
+// Module 6: version 1 of the customer schema – "the old code".
+//
+// In a real project v1 and v2 are the same file at two points in time. Here both live side by side, in two packages,
+// so one test can write bytes with one version and read them with the other. The proto package differs, but that
+// never reaches the wire: only field numbers and wire types do.
+syntax = "proto3";
+
+package javanibble.customers.v1;
+
+option java_package = "com.javanibble.customers.v1";
+option java_multiple_files = true;
+
+enum Segment {
+  SEGMENT_UNSPECIFIED = 0;
+  SEGMENT_RETAIL = 1;
+  SEGMENT_PRIVATE = 2;
+}
+
+message Customer {
+  string customer_id = 1;
+  // v2 renames it to display_name (Module 6.6).
+  string full_name = 2;
+  // v2 widens it to int64 (Module 6.4).
+  int32 loyalty_points = 3;
+  // v2 adds SEGMENT_BUSINESS (Module 6.5).
+  Segment segment = 4;
+  // v2 makes it repeated (Module 6.4).
+  string email = 5;
+  // v2 changes it to uint32 (Module 6.4).
+  int32 branch = 6;
+  // v2 removes it and reserves the number and name (Module 6.3).
+  string fax_number = 7;
+  // v2 changes it to sint32: NOT compatible (Module 6.6).
+  int32 risk_score = 8;
+  // v2 changes it to int64: NOT compatible, another wire type (Module 6.6).
+  string legacy_code = 9;
+  // v2 changes it to bytes (Module 6.4).
+  string tax_id = 12;
+  // v2 moves it into a new oneof (Module 6.4).
+  string phone = 13;
+  // v2 removes it WITHOUT reserving it (Module 6.6).
+  string nickname = 15;
+}

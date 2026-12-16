@@ -1,0 +1,26 @@
+// An old schema that breaks the house rules on purpose, so SchemaLinter has something to find (Module 10.4).
+// protoc accepts all of it: these are style rules, not syntax rules.
+syntax = "proto3";
+
+package javanibble.legacy;
+
+option java_package = "com.javanibble.legacy";
+option java_multiple_files = true;
+option java_outer_classname = "LegacyCustomerProto";
+
+enum Status {
+  ACTIVE = 0;
+  CLOSED = 1;
+}
+
+message customer_record {
+  string firstName = 1;
+  Status status = 2;
+
+  enum Tier {
+    TIER_UNSPECIFIED = 0;
+    GOLD = 1;
+  }
+
+  Tier tier = 3;
+}

@@ -1,0 +1,26 @@
+// Module 8: custom options for the OAuth schema.
+//
+// An option is metadata on a schema element. protobuf's own options (java_package, deprecated, json_name, ...) are
+// fields of messages in google/protobuf/descriptor.proto; custom options extend those messages with new fields. Code
+// reads them at runtime from the descriptors (Module 8.3).
+syntax = "proto3";
+
+package javanibble.oauth.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option java_package = "com.javanibble.oauth.v1";
+option java_multiple_files = true;
+option java_outer_classname = "OptionsProto";
+
+extend google.protobuf.FieldOptions {
+  // The field holds a secret: never log or show it.
+  bool sensitive = 50001;
+  // What to show instead of the secret. Empty means "****".
+  string mask_with = 50002;
+}
+
+extend google.protobuf.MessageOptions {
+  // The name the audit log uses for this message.
+  string audit_name = 50003;
+}

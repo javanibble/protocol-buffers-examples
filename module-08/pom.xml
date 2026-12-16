@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.javanibble</groupId>
+		<artifactId>protocol-buffers-examples</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>module-08</artifactId>
+	<name>Module 8: Reflection and Dynamic Messages</name>
+
+	<build>
+		<plugins>
+			<!-- Besides the Java code, protoc writes a FileDescriptorSet: the compiled schema as a protobuf message.
+			     It lands on the classpath at /descriptors/oauth.desc, where DescriptorCatalog loads it (section 5).
+			     includeImports adds the files it depends on, such as options.proto and google/protobuf/empty.proto. -->
+			<plugin>
+				<groupId>io.github.ascopes</groupId>
+				<artifactId>protobuf-maven-plugin</artifactId>
+				<configuration>
+					<outputDescriptorFile>${project.build.outputDirectory}/descriptors/oauth.desc</outputDescriptorFile>
+					<outputDescriptorIncludeImports>true</outputDescriptorIncludeImports>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

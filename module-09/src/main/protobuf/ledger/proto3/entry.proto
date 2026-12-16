@@ -1,0 +1,25 @@
+// The same entry written in proto3 (Module 9.5): no required fields, no custom defaults, open enums, packed repeats.
+syntax = "proto3";
+
+package javanibble.ledger.proto3;
+
+option java_package = "com.javanibble.ledger.proto3";
+option java_multiple_files = true;
+option java_outer_classname = "LedgerProto3";
+
+enum EntrySide {
+  SIDE_UNKNOWN = 0;
+  DEBIT = 1;
+  CREDIT = 2;
+}
+
+message LedgerEntry {
+  string id = 1;
+  int64 amount_cents = 2;
+  string currency = 3;
+  EntrySide side = 4;
+  optional string memo = 5;
+  repeated string tags = 6;
+  repeated int32 codes = 7;              // packed: one tag for all values
+  int32 batch = 9;
+}

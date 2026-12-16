@@ -1,0 +1,25 @@
+// Regulatory data that the compliance team adds to LedgerEntry as extensions (Module 9.2).
+syntax = "proto2";
+
+package javanibble.ledger.proto2;
+
+import "ledger/proto2/entry.proto";
+
+option java_package = "com.javanibble.ledger.proto2";
+option java_multiple_files = true;
+option java_outer_classname = "RegulatoryProto";
+
+extend LedgerEntry {
+  optional string tax_code = 100;
+  repeated string sanction_checks = 101;
+}
+
+message ComplianceCheck {
+  optional string checked_by = 1;
+  optional bool passed = 2;
+
+  // An extension declared inside a message is scoped to it: ComplianceCheck.compliance in Java.
+  extend LedgerEntry {
+    optional ComplianceCheck compliance = 110;
+  }
+}

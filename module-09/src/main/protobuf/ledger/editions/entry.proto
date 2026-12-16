@@ -1,0 +1,38 @@
+// The proto2 ledger entry migrated to Edition 2023 (Module 9.3 and 9.5).
+// Each proto2 behaviour is kept with a feature, so the wire format and the API stay the same.
+edition = "2023";
+
+package javanibble.ledger.editions;
+
+option java_package = "com.javanibble.ledger.editions";
+option java_multiple_files = true;
+option java_outer_classname = "LedgerEditionsProto";
+
+// proto2 enums were closed; Edition 2023 enums are open by default.
+enum EntrySide {
+  option features.enum_type = CLOSED;
+  SIDE_UNKNOWN = 0;
+  DEBIT = 1;
+  CREDIT = 2;
+}
+
+// A new, open enum: unknown numbers are kept in the field.
+enum Channel {
+  CHANNEL_UNSPECIFIED = 0;
+  BRANCH = 1;
+  ONLINE = 2;
+}
+
+message LedgerEntry {
+  string id = 1 [features.field_presence = LEGACY_REQUIRED];
+  int64 amount_cents = 2 [features.field_presence = LEGACY_REQUIRED];
+  string currency = 3 [default = "EUR"];                         // explicit presence is the default
+  EntrySide side = 4 [default = DEBIT];
+  string memo = 5;
+  repeated string tags = 6;
+  repeated int32 codes = 7 [features.repeated_field_encoding = EXPANDED];
+  int32 batch = 9;
+  Channel channel = 10 [features.field_presence = IMPLICIT];   // proto3-style: no has method
+
+  extensions 100 to 199;
+}

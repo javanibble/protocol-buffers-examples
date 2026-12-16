@@ -1,0 +1,57 @@
+// Module 8: the OAuth 2.0 token domain.
+//
+// Token requests and responses carry secrets (client secrets, authorization codes, tokens). Fields holding them are
+// marked with the custom option (sensitive) from options.proto, so one generic, reflection-based masker can hide
+// them in any message (Module 8.3). The service is not implemented; its descriptor is what Module 8.1 reads.
+syntax = "proto3";
+
+package javanibble.oauth.v1;
+
+import "google/protobuf/empty.proto";
+import "oauth/v1/options.proto";
+
+option java_package = "com.javanibble.oauth.v1";
+option java_multiple_files = true;
+option java_outer_classname = "TokenProto";
+
+enum GrantType {
+  GRANT_TYPE_UNSPECIFIED = 0;
+  GRANT_TYPE_AUTHORIZATION_CODE = 1;
+  GRANT_TYPE_CLIENT_CREDENTIALS = 2;
+  GRANT_TYPE_REFRESH_TOKEN = 3;
+}
+
+message ClientCredentials {
+  string client_id = 1;
+  string client_secret = 2 [(sensitive) = true];
+}
+
+message TokenRequest {
+  option (audit_name) = "token.request";
+
+  GrantType grant_type = 1;
+  ClientCredentials client = 2;
+  repeated string scopes = 3;
+  string code = 4 [(sensitive) = true, (mask_with) = "<code>"];
+  string redirect_uri = 5;
+  string refresh_token = 6 [(sensitive) = true];
+}
+
+message TokenResponse {
+  option (audit_name) = "token.response";
+
+  string access_token = 1 [(sensitive) = true];
+  string token_type = 2;
+  int32 expires_in = 3;
+  string refresh_token = 4 [(sensitive) = true];
+  repeated string scopes = 5;
+}
+
+message RevokeRequest {
+  string token = 1 [(sensitive) = true];
+}
+
+service TokenService {
+  rpc IssueToken(TokenRequest) returns (TokenResponse);
+  rpc RevokeToken(RevokeRequest) returns (google.protobuf.Empty);
+}
